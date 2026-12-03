@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Giải 8-Puzzle bằng các thuật toán tìm kiếm, trực quan hóa Node, Frontier, Explored và so sánh.">
+  <meta name="theme-color" content="#0a0f24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="8-Puzzle Search">
+  <title>8-Puzzle Search</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/images/icon.svg">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/puzzle.css">
+  <link rel="stylesheet" href="/css/board.css">
+  <link rel="stylesheet" href="/css/solution.css">
+  <link rel="stylesheet" href="/css/visualizer.css">
+  <link rel="stylesheet" href="/css/algo.css">
+  <link rel="stylesheet" href="/css/compare.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <defs>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" x="6" y="4" width="4" height="16" rx="1"/><rect fill="currentColor" x="14" y="4" width="4" height="16" rx="1"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-end" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5.5v13a1 1 0 0 0 1.6.8l8.7-6.5a1 1 0 0 0 0-1.6L6.6 4.7A1 1 0 0 0 5 5.5z"/><path d="M19 5v14"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+      <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+      <symbol id="i-tree" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+      <symbol id="i-queue" viewBox="0 0 24 24"><rect x="3" y="5" width="5" height="14" rx="1.5"/><rect x="10" y="5" width="5" height="14" rx="1.5"/><path d="M18 12h4M20 10l2 2-2 2"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-steps" viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+      <symbol id="i-stack" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="5" rx="1.5"/><rect x="5" y="10" width="14" height="5" rx="1.5"/><rect x="5" y="17" width="14" height="4" rx="1.5"/></symbol>
+      <symbol id="i-priority" viewBox="0 0 24 24"><path d="M4 6h4M4 12h9M4 18h16"/><path d="m17 3 3 3-3 3"/></symbol>
+      <symbol id="i-compare" viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></symbol>
+    </defs>
+  </svg>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-tab="solver" aria-label="8-Puzzle Search">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="12.25" y="3" width="7.5" height="7.5" rx="2"/><rect x="21.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="12.25" width="7.5" height="7.5" rx="2"/><rect x="21.5" y="12.25" width="7.5" height="7.5" rx="2"/><rect x="3" y="21.5" width="7.5" height="7.5" rx="2"/><rect x="12.25" y="21.5" width="7.5" height="7.5" rx="2"/><rect x="21.5" y="21.5" width="7.5" height="7.5" rx="2"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>8-Puzzle Search</strong>
+          <small>Các thuật toán tìm kiếm trên 8-Puzzle</small>
+        </span>
+      </a>
+
+      <nav class="tabs tabs-top" aria-label="Điều hướng">
+        <button class="tab-btn is-active" data-tab="solver"><svg class="ic"><use href="#i-grid"/></svg>Puzzle</button>
+        <button class="tab-btn" data-tab="solution"><svg class="ic"><use href="#i-route"/></svg>Lời giải</button>
+        <button class="tab-btn" data-tab="visualizer"><svg class="ic"><use href="#i-tree"/></svg>Visualizer</button>
+        <button class="tab-btn" data-tab="compare"><svg class="ic"><use href="#i-compare"/></svg>So sánh</button>
+      </nav>
+
+      <span class="status-pill" id="status-pill" title="Trạng thái kết nối tới Flask backend">
+        <span class="dot"></span><span class="label">Đang kết nối…</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="tab-panel is-active algo-scope" id="tab-solver" aria-label="Puzzle">
+      <div class="hero">
+        <h1>Giải 8-Puzzle bằng <span class="grad-text">thuật toán tìm kiếm</span></h1>
+        <p>Chọn thuật toán trong danh sách, sắp xếp bảng, rồi nhấn <b>Giải</b> để xem lời giải, quá trình duyệt Node, Frontier, Explored, và so sánh các thuật toán với nhau.</p>
+        <div class="chips" id="algo-chips"></div>
+      </div>
+
+      <div class="solver-grid">
+        <div class="card card-boards">
+          <div class="boards-row">
+            <div class="board-block">
+              <div class="board-head"><span class="board-title"><span class="badge badge-violet">Initial</span>Trạng thái đầu</span></div>
+              <div class="board board-lg" id="board-initial" data-board="initial" role="grid" aria-label="Trạng thái đầu"></div>
+            </div>
+            <button class="icon-btn swap-boards" id="btn-swap-boards" title="Đổi Initial ↔ Goal" aria-label="Đổi chỗ Initial và Goal"><svg class="ic"><use href="#i-swap"/></svg></button>
+            <div class="board-block">
+              <div class="board-head"><span class="board-title"><span class="badge badge-teal">Goal</span>Trạng thái đích</span></div>
+              <div class="board board-lg board-goal" id="board-goal" data-board="goal" role="grid" aria-label="Trạng thái đích"></div>
+            </div>
+          </div>
+
+          <div class="mode-hint" id="mode-hint" aria-live="polite"></div>
+          <div class="solvable" id="solvable-indicator" aria-live="polite"></div>
+
+          <label class="algo-field">
+            <span>Thuật toán</span>
+            <span class="algo-select-wrap"><i class="algo-dot-lg"></i><select class="algo-select" id="algo-select-main" aria-label="Chọn thuật toán"></select></span>
+          </label>
+          <label class="field depth-field" id="depth-field">
+            <span>Giới hạn độ sâu (limit)</span>
+            <input type="number" id="input-depth" min="0" max="50" step="1" value="10" inputmode="numeric" autocomplete="off" aria-describedby="depth-hint">
+            <small id="depth-hint" class="depth-hint"></small>
+          </label>
+          <div class="run-row">
+            <button class="btn btn-algo" id="btn-solve"><svg class="ic"><use href="#i-zap"/></svg><span id="btn-solve-label">Giải</span></button>
+            <button class="btn btn-ghost" id="btn-compare"><svg class="ic"><use href="#i-compare"/></svg><span id="btn-compare-label">So sánh</span></button>
+            <button class="btn btn-ghost" id="btn-reset" title="Khôi phục trạng thái mặc định"><svg class="ic"><use href="#i-rotate"/></svg><span>Reset</span></button>
+          </div>
+
+          <div class="manual-input">
+            <div class="manual-head"><svg class="ic"><use href="#i-edit"/></svg><span>Nhập từ bàn phím</span></div>
+            <div class="manual-grid">
+              <label class="field"><span>Initial</span>
+                <input type="text" id="input-initial" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="2 8 3 1 6 4 7 0 5">
+              </label>
+              <label class="field"><span>Goal</span>
+                <input type="text" id="input-goal" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="1 2 3 8 0 4 7 6 5">
+              </label>
+              <button class="btn btn-ghost btn-apply" id="btn-apply" type="button"><svg class="ic"><use href="#i-check"/></svg><span>Áp dụng</span></button>
+            </div>
+            <p class="manual-hint" id="manual-hint">Nhập 9 số từ 0 đến 8, mỗi số một lần, đọc theo hàng (0 là ô trống). Có thể gõ cách nhau bằng dấu cách, dấu phẩy, hoặc liền nhau như <code>283164705</code>. Nhấn Enter hoặc Áp dụng.</p>
+          </div>
+
+          <div class="options-row">
+            <label class="field field-full"><span>Mẫu có sẵn</span>
+              <select id="preset-select"><option value="">Chọn mẫu…</option></select>
+            </label>
+          </div>
+
+          <div class="alert" id="solver-alert" role="alert" hidden></div>
+        </div>
+
+        <aside class="card card-guide">
+          <h2><svg class="ic"><use href="#i-info"/></svg>Hướng dẫn nhanh</h2>
+          <ol class="guide-list">
+            <li><b>Chạm ô số cạnh ô trống</b> để trượt ô đó. Cách này luôn giữ bài toán giải được. Trên máy tính có thể dùng phím mũi tên.</li>
+            <li>Hoặc <b>nhập từ bàn phím</b> Initial và Goal (9 số từ 0 đến 8), rồi nhấn Enter hoặc Áp dụng.</li>
+            <li>Chọn <b>thuật toán</b> trong danh sách rồi nhấn <b>Giải</b>. Nút <b>So sánh</b> chạy các thuật toán trên cùng dữ liệu. <b>Reset</b> đưa bảng về mặc định.</li>
+            <li>Xem kết quả ở tab <b>Lời giải</b>, quá trình duyệt ở tab <b>Visualizer</b>, và bảng đối chiếu ở tab <b>So sánh</b>.</li>
+          </ol>
+          <div class="note-dfs">
+            <svg class="ic"><use href="#i-alert"/></svg>
+            <span>DFS <b>không giới hạn độ sâu</b>. Trên 8-Puzzle (181.440 trạng thái), lời giải DFS thường dài <b>hàng nghìn đến hàng chục nghìn bước</b>. Đây là hành vi đúng của DFS.</span>
+          </div>
+          <div class="note-dls" data-algo-note="DLS" hidden>
+            <svg class="ic"><use href="#i-info"/></svg>
+            <span>DLS chỉ đi sâu tối đa <b>limit</b> bước. Nếu limit nhỏ hơn độ dài lời giải, kết quả là <b>cutoff</b>. Nếu limit lớn hơn, lời giải tìm được <b>có thể dài hơn mức tối ưu</b>. DLS không có tập Explored nên số node tăng rất nhanh theo limit; app sẽ dừng sau 1.000.000 lần gọi đệ quy.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="tab-panel algo-scope" id="tab-solution" aria-label="Lời giải">
+      <div class="view-bar">
+        <span class="algo-select-wrap"><i class="algo-dot-lg"></i><select class="algo-select" aria-label="Chọn thuật toán"></select></span>
+        <span class="hint">Mỗi thuật toán giữ lời giải riêng.</span>
+      </div>
+
+      <div class="empty-state" id="solution-empty">
+        <svg class="ic ic-xl"><use href="#i-route"/></svg>
+        <h2 id="solution-empty-title">Chưa có lời giải</h2>
+        <p>Nhấn nút bên dưới để giải bảng hiện tại bằng thuật toán đang chọn.</p>
+        <button class="btn btn-run" id="solution-run"><svg class="ic"><use href="#i-zap"/></svg><span>Giải</span></button>
+      </div>
+
+      <div id="solution-content" hidden>
+        <div class="solution-grid">
+          <div class="card card-playback">
+            <div class="card-head">
+              <h2><svg class="ic"><use href="#i-play"/></svg>Trình phát từng bước</h2>
+              <span class="step-counter" id="pb-counter">Step 0 / 0</span>
+            </div>
+            <div class="pb-stage">
+              <div class="board board-xl" id="board-playback" aria-label="Bảng phát lời giải"></div>
+              <div class="goal-burst" id="pb-goal" hidden><svg class="ic"><use href="#i-check"/></svg><span>Đã đến Goal State!</span></div>
+            </div>
+            <div class="pb-action" id="pb-action" aria-live="polite"></div>
+            <div class="progress">
+              <div class="progress-track"><div class="progress-fill" id="pb-fill"></div></div>
+              <div class="step-dots" id="pb-dots"></div>
+              <input type="range" class="slider" id="pb-slider" min="0" max="0" value="0" aria-label="Chọn bước" hidden>
+            </div>
+            <div class="controls">
+              <button class="icon-btn" id="pb-restart" title="Restart" aria-label="Restart"><svg class="ic"><use href="#i-rotate"/></svg></button>
+              <button class="icon-btn" id="pb-prev" title="Previous" aria-label="Previous"><svg class="ic"><use href="#i-prev"/></svg></button>
+              <button class="icon-btn icon-btn-primary" id="pb-play" title="Play / Pause" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
+              <button class="icon-btn" id="pb-next" title="Next" aria-label="Next"><svg class="ic"><use href="#i-next"/></svg></button>
+              <button class="icon-btn" id="pb-end" title="Tới Goal" aria-label="Tới Goal"><svg class="ic"><use href="#i-end"/></svg></button>
+              <select class="speed" id="pb-speed" aria-label="Tốc độ phát">
+                <option value="1400">0.5×</option>
+                <option value="800" selected>1×</option>
+                <option value="400">2×</option>
+                <option value="80">10×</option>
+                <option value="16">50×</option>
+              </select>
+            </div>
+            <p class="muted small long-note" id="pb-long-note" hidden></p>
+          </div>
+
+          <div class="result-col">
+            <div class="card">
+              <div class="result-banner" id="result-banner"></div>
+              <div class="stats-grid" id="stats-grid"></div>
+              <p class="muted small stats-note">Số liệu được đo ở Flask backend trong lần chạy thật.
+                Node mở rộng là số node đã được lấy ra khỏi Frontier để sinh node con.
+                Trạng thái khám phá là kích thước tập <code>discovered</code>, gồm cả Initial và Goal.</p>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2><svg class="ic"><use href="#i-target"/></svg>Initial → Goal</h2></div>
+              <div class="pair-row" id="pair-row"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2><svg class="ic"><use href="#i-steps"/></svg>Danh sách hành động</h2></div>
+              <p class="muted small">Hành động là hướng đi của <b>ô trống</b>, giống code gốc. Chạm vào một hành động để nhảy tới bước đó.</p>
+              <div class="action-chips" id="action-chips"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2><svg class="ic"><use href="#i-route"/></svg>Đường đi Initial → Goal</h2></div>
+          <div class="path-grid" id="path-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel algo-scope" id="tab-visualizer" aria-label="Visualizer">
+      <div class="view-bar">
+        <span class="algo-select-wrap"><i class="algo-dot-lg"></i><select class="algo-select" aria-label="Chọn thuật toán"></select></span>
+        <span class="hint">Quá trình duyệt lấy từ trace thật của backend.</span>
+      </div>
+
+      <div class="empty-state" id="viz-empty">
+        <svg class="ic ic-xl"><use id="viz-empty-icon" href="#i-tree"/></svg>
+        <h2 id="viz-empty-title">Chưa có dữ liệu</h2>
+        <p id="viz-empty-text"></p>
+        <button class="btn btn-run" id="viz-run"><svg class="ic"><use href="#i-zap"/></svg><span>Giải</span></button>
+      </div>
+
+      <div id="viz-content" hidden>
+        <div class="card viz-controls-card">
+          <div class="viz-top">
+            <div>
+              <h2 class="viz-title"><span class="algo-dot"></span><span id="viz-title"></span></h2>
+              <p class="muted small" id="viz-sub"></p>
+            </div>
+            <div class="controls">
+              <button class="icon-btn" id="viz-restart" title="Về Step 0" aria-label="Restart"><svg class="ic"><use href="#i-rotate"/></svg></button>
+              <button class="icon-btn" id="viz-prev" title="Bước trước" aria-label="Previous"><svg class="ic"><use href="#i-prev"/></svg></button>
+              <button class="icon-btn icon-btn-primary" id="viz-play" title="Play / Pause" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
+              <button class="icon-btn" id="viz-next" title="Bước tiếp" aria-label="Next"><svg class="ic"><use href="#i-next"/></svg></button>
+              <button class="icon-btn" id="viz-end" title="Tới lúc tìm thấy Goal" aria-label="Tới Goal"><svg class="ic"><use href="#i-end"/></svg></button>
+            </div>
+          </div>
+          <input type="range" class="slider" id="viz-slider" min="0" max="0" value="0" aria-label="Chọn bước">
+          <div class="viz-meta">
+            <span id="viz-counter" class="viz-counter"></span>
+            <span class="viz-legend">
+              <span><i class="lgd lgd-new"></i><span id="lg-new">Đưa vào Frontier</span></span>
+              <span id="lg-front-wrap"><i class="lgd lgd-front"></i>Đã có trong Frontier</span>
+              <span id="lg-exp-wrap"><i class="lgd lgd-exp"></i>Đã Explored</span>
+              <span><i class="lgd lgd-goal"></i>Goal</span>
+            </span>
+          </div>
+          <div class="narration" id="viz-narration" aria-live="polite"></div>
+          <div class="notice" id="viz-notice" hidden></div>
+        </div>
+
+        <div class="goal-banner" id="viz-goal" hidden></div>
+
+        <div class="segmented viz-seg" role="tablist" aria-label="Chọn khu vực">
+          <button role="tab" class="seg-btn is-active" data-panel="node">Node</button>
+          <button role="tab" class="seg-btn" data-panel="frontier"><span id="seg-frontier-label">Frontier</span> <span class="seg-count" id="seg-frontier">0</span></button>
+          <button role="tab" class="seg-btn" data-panel="explored"><span id="seg-explored-label">Explored</span> <span class="seg-count" id="seg-explored">0</span></button>
+        </div>
+
+        <div class="viz-grid">
+          <div class="card viz-panel is-active" data-panel="node">
+            <div class="panel-head"><h3><svg class="ic"><use href="#i-target"/></svg>Node đang xét</h3></div>
+            <div class="node-view" id="viz-node"></div>
+          </div>
+          <div class="card viz-panel" data-panel="frontier">
+            <div class="panel-head"><h3><svg class="ic"><use id="viz-frontier-icon" href="#i-queue"/></svg><span id="viz-frontier-title">Frontier</span></h3><span class="count-badge" id="viz-frontier-count">0</span></div>
+            <div id="viz-frontier"></div>
+          </div>
+          <div class="card viz-panel" data-panel="explored">
+            <div class="panel-head"><h3><svg class="ic"><use href="#i-layers"/></svg><span id="viz-explored-title">Explored</span></h3><span class="count-badge" id="viz-explored-count">0</span></div>
+            <div id="viz-explored"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-compare" aria-label="So sánh">
+      <div class="empty-state" id="cmp-empty">
+        <svg class="ic ic-xl"><use href="#i-compare"/></svg>
+        <h2>So sánh các thuật toán</h2>
+        <p>Chạy tất cả thuật toán trong danh sách trên cùng Trạng thái đầu và Trạng thái đích, rồi so sánh số bước, số node mở rộng, số trạng thái khám phá, Frontier lớn nhất và thời gian chạy.</p>
+        <button class="btn btn-primary" id="cmp-run"><svg class="ic"><use href="#i-compare"/></svg><span>So sánh tất cả</span></button>
+      </div>
+      <div id="cmp-content" hidden>
+        <div class="card">
+          <div class="cmp-head">
+            <div>
+              <h2 class="title-lg"><svg class="ic"><use href="#i-compare"/></svg><span id="cmp-title">So sánh</span></h2>
+              <p class="muted small">Mỗi thuật toán chạy độc lập trên cùng dữ liệu.</p>
+            </div>
+            <div class="cmp-pair" id="cmp-pair"></div>
+          </div>
+        </div>
+        <div class="cmp-cols" id="cmp-cols"></div>
+        <div class="card">
+          <div class="card-head"><h2><svg class="ic"><use href="#i-compare"/></svg>Biểu đồ so sánh</h2>
+            <span class="chart-legend" id="cmp-legend"></span></div>
+          <div class="chart" id="cmp-chart"></div>
+          <p class="muted small chart-note">Độ dài cột dùng <b>thang logarit</b>, vì các thuật toán có thể chênh nhau hàng nghìn lần. Con số ở cuối mỗi cột là giá trị thật lấy từ backend.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2><svg class="ic"><use href="#i-info"/></svg>Nhận xét tự động</h2></div>
+          <ul class="insights" id="cmp-insights"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs tabs-bottom" aria-label="Điều hướng">
+    <button class="tab-btn is-active" data-tab="solver"><svg class="ic"><use href="#i-grid"/></svg><span>Puzzle</span></button>
+    <button class="tab-btn" data-tab="solution"><svg class="ic"><use href="#i-route"/></svg><span>Lời giải</span></button>
+    <button class="tab-btn" data-tab="visualizer"><svg class="ic"><use href="#i-tree"/></svg><span>Visualizer</span></button>
+    <button class="tab-btn" data-tab="compare"><svg class="ic"><use href="#i-compare"/></svg><span>So sánh</span></button>
+  </nav>
+
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
